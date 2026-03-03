@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartDemand Analytics | Enterprise</title>
+    <meta name="description" content="AI-powered retail demand forecasting and inventory optimization platform.">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar glass">
+            <div class="logo">
+                <h2>SmartDemand</h2>
+                <span class="badge">Enterprise ML</span>
+            </div>
+            <nav>
+                <div class="nav-link active" data-page="dashboard">
+                    <span class="icon">📊</span> Dashboard
+                </div>
+                <div class="nav-link" data-page="forecasting">
+                    <span class="icon">📈</span> Forecasting
+                </div>
+                <div class="nav-link" data-page="inventory">
+                    <span class="icon">📦</span> Inventory Control
+                </div>
+                <div class="nav-link" data-page="settings">
+                    <span class="icon">⚙️</span> Settings
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="server-status" id="server-status">
+                    <span class="status-dot offline"></span>
+                    <span class="status-text">Checking API...</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- ===== PAGE: DASHBOARD ===== -->
+            <div class="page active" id="page-dashboard">
+                <header>
+                    <div>
+                        <h1>Demand Insights</h1>
+                        <p class="subtitle">Real-time demand forecasting powered by XGBoost</p>
+                    </div>
+                    <div class="product-selector">
+                        <select id="product-select" class="glass-input"></select>
+                        <input type="date" id="target-date" class="glass-input">
+                        <button id="predict-btn" class="glass-btn primary">Run Analysis</button>
+                    </div>
+                </header>
+                <div class="dashboard-grid">
+                    <div class="card glass chart-card">
+                        <h3>Historical vs Predicted Demand <span class="accuracy" id="acc-badge">--% AI
+                                Confidence</span></h3>
+                        <div class="chart-container">
+                            <canvas id="demandChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card glass">
+                        <h3>Actionable Intelligence</h3>
+                        <div class="metrics">
+                            <div class="metric-item">
+                                <span class="label">Predicted Demand</span>
+                                <span class="value" id="val-predicted">--</span>
+                            </div>
+                            <div class="metric-item highlight">
+                                <span class="label">Recommended Store Stock</span>
+                                <span class="value" id="val-recommended">--</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="label">Overstock Risk Rating</span>
+                                <span class="value risk-badge" id="val-risk">--</span>
+                            </div>
+                        </div>
+                        <div class="explainability-box">
+                            <h4><span class="icon">🧠</span> ML Explanation Engine</h4>
+                            <p id="val-explanation">Select a product and date, then click Run Analysis to see the AI
+                                prediction and explainability output.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== PAGE: FORECASTING ===== -->
+            <div class="page" id="page-forecasting">
+                <header>
+                    <div>
+                        <h1>7-Day Forecast</h1>
+                        <p class="subtitle">Automated weekly demand outlook for all product lines</p>
+                    </div>
+                    <button id="run-forecast-btn" class="glass-btn primary">Generate Forecast</button>
+                </header>
+                <div class="card glass">
+                    <h3>Weekly Demand Outlook</h3>
+                    <div class="chart-container" style="height: 300px;">
+                        <canvas id="forecastChart"></canvas>
+                    </div>
+                </div>
+                <div class="card glass" style="margin-top: 24px;">
+                    <h3>Forecast Table</h3>
+                    <div class="table-wrapper">
+                        <table class="data-table" id="forecast-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Wireless Earbuds</th>
+                                    <th>Smart Watch</th>
+                                    <th>Gaming Mouse</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="4" class="loading-row">Click "Generate Forecast" to load data</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== PAGE: INVENTORY CONTROL ===== -->
+            <div class="page" id="page-inventory">
+                <header>
+                    <div>
+                        <h1>Inventory Control</h1>
+                        <p class="subtitle">Current stock health vs AI-recommended levels</p>
+                    </div>
+                    <button id="run-inventory-btn" class="glass-btn primary">Refresh Snapshot</button>
+                </header>
+
+                <div class="inventory-summary" id="inventory-summary">
+                    <div class="summary-card glass">
+                        <span class="s-label">Total SKUs Tracked</span>
+                        <span class="s-value" id="inv-total-skus">3</span>
+                    </div>
+                    <div class="summary-card glass">
+                        <span class="s-label">Action Required</span>
+                        <span class="s-value warning" id="inv-action">--</span>
+                    </div>
+                    <div class="summary-card glass">
+                        <span class="s-label">Optimal Stock</span>
+                        <span class="s-value green" id="inv-optimal">--</span>
+                    </div>
+                    <div class="summary-card glass">
+                        <span class="s-label">Overstocked</span>
+                        <span class="s-value danger" id="inv-overstock">--</span>
+                    </div>
+                </div>
+
+                <div id="inventory-cards" class="inventory-cards">
+                    <p class="loading-row">Click "Refresh Snapshot" to load inventory data.</p>
+                </div>
+            </div>
+
+            <!-- ===== PAGE: SETTINGS ===== -->
+            <div class="page" id="page-settings">
+                <header>
+                    <div>
+                        <h1>Settings</h1>
+                        <p class="subtitle">Configure the forecasting engine and display preferences</p>
+                    </div>
+                </header>
+                <div class="settings-grid">
+                    <div class="card glass">
+                        <h3>Model Configuration</h3>
+                        <div class="settings-form">
+                            <div class="form-group">
+                                <label>Safety Stock Buffer (%)</label>
+                                <input type="number" id="setting-buffer" class="glass-input" value="15" min="0"
+                                    max="100">
+                                <small>Extra stock ordered above predicted demand to handle uncertainty.</small>
+                            </div>
+                            <div class="form-group">
+                                <label>Forecast Horizon (days)</label>
+                                <input type="number" id="setting-horizon" class="glass-input" value="7" min="1"
+                                    max="30">
+                                <small>How many days ahead the system forecasts on the Forecasting page.</small>
+                            </div>
+                            <div class="form-group">
+                                <label>Historical Data Window (days)</label>
+                                <input type="number" id="setting-history" class="glass-input" value="14" min="7"
+                                    max="90">
+                                <small>Number of past days shown on the demand chart.</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card glass">
+                        <h3>API Connection</h3>
+                        <div class="settings-form">
+                            <div class="form-group">
+                                <label>Backend API URL</label>
+                                <input type="text" id="setting-api" class="glass-input"
+                                    value="http://localhost:8000/api">
+                                <small>URL of the SmartDemand FastAPI backend server.</small>
+                            </div>
+                            <button class="glass-btn primary" id="save-settings-btn" style="margin-top:16px;">Save &
+                                Reconnect</button>
+                            <div id="settings-status" style="margin-top:12px; font-size:14px; color: #4ade80;"></div>
+                        </div>
+                        <div style="margin-top: 24px;">
+                            <h4
+                                style="margin-bottom:12px; color: var(--text-muted); font-size:13px; text-transform:uppercase; letter-spacing:0.5px;">
+                                System Info</h4>
+                            <div class="info-row"><span>ML Engine</span><span>XGBoost v3</span></div>
+                            <div class="info-row"><span>API Framework</span><span>FastAPI</span></div>
+                            <div class="info-row"><span>Forecast Method</span><span>Regression + Seasonality</span>
+                            </div>
+                            <div class="info-row"><span>Training Data</span><span>730 days (per product)</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
